@@ -1,5 +1,19 @@
 # Changelog
 
+## v15.1 — toldo realista, trânsito e som
+
+- Toldo de comércio refeito (`engine/toldo.js`): tecido listrado
+  gasto/desbotado com costura e sujeira, caimento curvo com ondulação,
+  babado frontal, barra e braços metálicos, sombra projetada — sempre
+  abaixo da placa, nome legível (cidade e estrada).
+- Trânsito vivo no modo cidade: 16 carros instanciados andando pela
+  grade, respeitando semáforo por eixo (verde anda, amarelo para se
+  der, vermelho para antes da faixa, fila), virando nos cruzamentos
+  sem cortar quarteirão. Autoteste `tools/validar-transito.mjs`.
+- Som urbano por código (`engine/som-cidade.js`): ambiente, motor dos
+  carros próximos, buzina e clique do semáforo de pedestre; liga no
+  gesto de começar, botão SOM no template-cidade.
+
 ## v15 — modo cidade de verdade
 
 - Novo `engine/cidade.js` + `criarCena3D({ modo: 'cidade' })`: grade de

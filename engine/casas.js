@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { texturaCanvas } from './materiais.js';
 import { mulberry32, clamp } from './util.js';
 import { instanciar } from './vegetacao.js';
+import { geoToldo, geoBabado, matToldo } from './toldo.js';
 
 const dummy = new THREE.Object3D();
 function matriz(p, escala, rotY, rotX = 0) {
@@ -106,7 +107,7 @@ export function criarCasas(scene, estrada, mats, opcoes = {}) {
   const pecas = { parede: [], telhado: [], fundacao: [], janela: [], moldura: [],
                   porta: [], poste: [], guarda: [], sombra: [], chamine: [], veneziana: [], caixilho: [], oitao: [], cumeeira: [],
                   telhaVaranda: [], balaustre: [], sebe: [], flor: [], floreira: [], degrau: [],
-                  sacada: [], vaso: [], planta: [], luminaria: [], toldo: [], vitrine: [],
+                  sacada: [], vaso: [], planta: [], luminaria: [], toldo: [], babado: [], toldoBarra: [], toldoBraco: [], vitrine: [],
                   placa0: [], placa1: [], placa2: [] };
   const cores = { parede: [], telhado: [], flor: [] };
   const cor = new THREE.Color();
@@ -294,10 +295,21 @@ export function criarCasas(scene, estrada, mats, opcoes = {}) {
         new THREE.Vector3(larg * 0.56, 0.12, 0.09), rotY));
       pecas.moldura.push(matriz(local(base, rotY, -larg * 0.18, 0.32, prof / 2 + 0.05),
         new THREE.Vector3(larg * 0.56, 0.12, 0.09), rotY));
-      pecas.toldo.push(matriz(local(base, rotY, -larg * 0.18, 2.42, prof / 2 + 0.62),
-        new THREE.Vector3(larg * 0.60, 0.07, 1.25), rotY, 0.42));
+      // toldo de tecido realista (v15.1): origem na parede, caimento +
+      // babado, placa acima dele na fachada — nunca tampando o nome
+      const largToldo = larg * 0.62;
+      pecas.toldo.push(matriz(local(base, rotY, -larg * 0.18, 2.44, prof / 2 + 0.04),
+        new THREE.Vector3(largToldo, 0.82, 0.95), rotY));
+      pecas.babado.push(matriz(local(base, rotY, -larg * 0.18, 2.44, prof / 2 + 0.04),
+        new THREE.Vector3(largToldo, 0.82, 0.95), rotY));
+      pecas.toldoBarra.push(matriz(local(base, rotY, -larg * 0.18, 2.20, prof / 2 + 0.99),
+        new THREE.Vector3(largToldo, 0.04, 0.04), rotY));
+      for (const sx of [-0.46, 0, 0.46])
+        pecas.toldoBraco.push(matriz(
+          local(base, rotY, -larg * 0.18 + sx * largToldo, 2.12, prof / 2 + 0.52),
+          new THREE.Vector3(0.035, 0.035, 1.05), rotY, -0.28));
       pecas['placa' + tipoComercio].push(matriz(
-        local(base, rotY, -larg * 0.10, 0.35 + alt * 0.52 + 0.58, prof / 2 + 1.32),
+        local(base, rotY, -larg * 0.10, Math.max(0.35 + alt * 0.52 + 0.58, 2.95), prof / 2 + 0.20),
         new THREE.Vector3(larg * 0.72, 0.62, 1), rotY));
       pecas.luminaria.push(matriz(local(base, rotY, larg * 0.42, 2.5, prof / 2 + 0.16),
         new THREE.Vector3(0.15, 0.2, 0.15), rotY));
@@ -380,15 +392,13 @@ export function criarCasas(scene, estrada, mats, opcoes = {}) {
       new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.5, roughness: 0.7 }),
       pecas['placa' + k], null, false));
   });
-  const texToldo = texturaCanvas(256, 128, (g, w, h) => {
-    for (let x = 0; x < w; x += 32) { g.fillStyle = (x / 32) % 2 ? '#e8ddc8' : '#a83c2a'; g.fillRect(x, 0, 32, h); }
-    for (let n = 0; n < 1600; n++) { g.fillStyle = `rgba(60,44,30,${0.05 + rng() * 0.18})`;
-      g.fillRect(rng() * w, rng() * h, 2.2, 2.2); } // sujeira do toldo
-  });
-  if (pecas.toldo.length)
-    malhas.push(instanciar(scene, caixa,
-      new THREE.MeshStandardMaterial({ map: texToldo, roughness: 0.92, bumpMap: texToldo, bumpScale: 0.25 }),
-      pecas.toldo));
+  if (pecas.toldo.length) {
+    malhas.push(instanciar(scene, geoToldo(), matToldo(rng, 0xb04a38), pecas.toldo));
+    malhas.push(instanciar(scene, geoBabado(), matToldo(rng, 0xb04a38), pecas.babado));
+    const matMetal = new THREE.MeshStandardMaterial({ color: 0x3c4046, roughness: 0.45, metalness: 0.75 });
+    malhas.push(instanciar(scene, caixa, matMetal, pecas.toldoBarra, null, false));
+    malhas.push(instanciar(scene, caixa, matMetal, pecas.toldoBraco, null, false));
+  }
   if (pecas.vitrine.length)
     malhas.push(instanciar(scene, plano,
       new THREE.MeshStandardMaterial({ color: 0x9a6428, emissive: 0xffb45e, emissiveIntensity: 1.5, roughness: 0.35 }),

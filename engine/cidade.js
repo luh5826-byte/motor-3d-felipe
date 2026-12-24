@@ -15,6 +15,7 @@ import { instanciar } from './vegetacao.js';
 import { texturaCanvas } from './materiais.js';
 import { mulberry32, clamp } from './util.js';
 import { criarColisoresMundo } from './colisao.js';
+import { geoToldo, geoBabado, matToldo } from './toldo.js';
 
 // ---------- texturas procedurais urbanas (reserva; PBR CC0 entra no
 // asfalto/calçada via mats quando os assets carregam) ----------
@@ -274,13 +275,26 @@ export function criarCidade(scene, mats, opcoes = {}) {
     const fz = cz + dir[1] * ((frente < 2 ? prof : larg) / 2);
     if (rng() < 0.72) {
       const largFrente = frente < 2 ? larg : prof;
-      por('vitrine', matriz(fx + dir[0] * 0.07, 1.55, fz + dir[1] * 0.07,
-        largFrente * 0.78, 2.7, 0.14, ry));
-      por('toldo', matriz(fx + dir[0] * 0.7, 3.15, fz + dir[1] * 0.7,
-        largFrente * 0.82, 0.09, 1.35, ry, 0.32),
-        new THREE.Color([0x9a3a2e, 0x2e5a52, 0xc7a23a, 0x4a5a7a][(rng() * 4) | 0]));
+      por('vitrine', matriz(fx + dir[0] * 0.07, 1.45, fz + dir[1] * 0.07,
+        largFrente * 0.78, 2.5, 0.14, ry));
+      // toldo de tecido (v15.1): origem na parede y=3,02, caimento até
+      // ~2,72 + babado; placa em y=4,2 — toldo NUNCA tampa o nome
+      const corToldo = new THREE.Color([0xa83c2a, 0x2e6a5e, 0xc79a2e, 0x4a5a8a, 0x7a3a52][(rng() * 5) | 0]);
+      const largToldo = largFrente * 0.80;
+      por('toldo', matriz(fx + dir[0] * 0.04, 3.02, fz + dir[1] * 0.04,
+        largToldo, 1, 0.98, ry), corToldo);
+      por('babado', matriz(fx + dir[0] * 0.04, 3.02, fz + dir[1] * 0.04,
+        largToldo, 1, 0.98, ry), corToldo);
+      // estrutura metálica fina: barra frontal + braços diagonais
+      const baseT = matriz(fx, 0, fz, 1, 1, 1, ry);
+      const pecaT = (nome, x, y, z, sx, sy, sz, rx = 0) =>
+        por(nome, baseT.clone().multiply(matriz(x, y, z, sx, sy, sz, 0, rx)));
+      pecaT('toldoBarra', 0, 2.73, 1.0, largToldo, 0.045, 0.045);
+      pecaT('toldoBarra', 0, 3.04, 0.05, largToldo, 0.05, 0.05);
+      for (const sx of [-0.46, 0, 0.46])
+        pecaT('toldoBraco', sx * largToldo, 2.62, 0.52, 0.04, 0.04, 1.12, -0.30);
       const placa = placas[comercioIdx++ % placas.length];
-      placa.matrizes.push(matriz(fx + dir[0] * 0.16, 3.95, fz + dir[1] * 0.16,
+      placa.matrizes.push(matriz(fx + dir[0] * 0.20, 4.22, fz + dir[1] * 0.20,
         Math.min(largFrente * 0.86, 9), 1.05, 0.18, ry));
     } else {
       por('porta', matriz(fx + dir[0] * 0.07, 1.25, fz + dir[1] * 0.07, 1.3, 2.5, 0.14, ry));
@@ -288,7 +302,7 @@ export function criarCidade(scene, mats, opcoes = {}) {
     // sacadas nos andares (frente)
     if (andares >= 3 && rng() < 0.7) {
       const largFrente = frente < 2 ? larg : prof;
-      for (let a = 1; a < Math.min(andares, 6); a++) {
+      for (let a = 2; a < Math.min(andares, 6); a++) { // a>=2: sacada não tampa placa/toldo
         por('sacada', matriz(fx + dir[0] * 0.75, a * 3.05 + 0.35, fz + dir[1] * 0.75,
           largFrente * 0.62, 0.16, 1.5, ry));
         por('gradeSacada', matriz(fx + dir[0] * 1.45, a * 3.05 + 0.95, fz + dir[1] * 1.45,
@@ -405,7 +419,7 @@ export function criarCidade(scene, mats, opcoes = {}) {
         m.rotation.y = ry + Math.PI;
         grupo.add(m); return m;
       });
-      semaforos.push({ luzes, fase: (i + j + (sx > 0 ? 0 : 1)) % 2 });
+      semaforos.push({ luzes, eixo: sx > 0 ? 'h' : 'v' }); // um por eixo da rua
     }
   }
 
@@ -441,7 +455,7 @@ export function criarCidade(scene, mats, opcoes = {}) {
         const resto = ((s + meio) % passo + passo) % passo;
         if (resto < largAsfalto / 2 + 5 || resto > passo - largAsfalto / 2 - 5) continue;
         if (rng() < 0.32) continue;
-        const off = lado * (largAsfalto / 2 - 1.25);
+        const off = lado * (largAsfalto / 2 - 0.95); // encostado no meio-fio, faixa livre
         carro(horiz ? s : eixo + off, horiz ? eixo + off : s,
           (horiz ? Math.PI / 2 : 0) + (lado > 0 ? Math.PI : 0));
       }
@@ -484,7 +498,10 @@ export function criarCidade(scene, mats, opcoes = {}) {
     caixaDagua: [cilindro, matCaixa, true],
     antena: [cilindro, std({ color: 0x3a3a3e, roughness: 0.6, metalness: 0.6 }), false],
     vitrine: [caixa, std({ map: texVitrine(rng), emissive: 0xcf8438, emissiveIntensity: opcoes.horario === 'noite' ? 0.85 : 0.30, roughness: 0.22 }), false],
-    toldo: [caixa, std({ roughness: 0.92 }), true],
+    toldo: [geoToldo(), matToldo(rng), true],
+    babado: [geoBabado(), matToldo(rng), true],
+    toldoBarra: [caixa, std({ color: 0x3c4046, roughness: 0.45, metalness: 0.75 }), false],
+    toldoBraco: [caixa, std({ color: 0x3c4046, roughness: 0.45, metalness: 0.75 }), false],
     porta: [caixa, std({ color: 0x4a3626, roughness: 0.9 }), false],
     sacada: [caixa, std({ color: 0xb8a890, roughness: 0.98 }), true],
     gradeSacada: [caixa, std({ color: 0x3c4046, roughness: 0.55, metalness: 0.65 }), false],
@@ -532,22 +549,238 @@ export function criarCidade(scene, mats, opcoes = {}) {
     if (placa.matrizes.length) instanciar(grupo, caixa, placa.mat, placa.matrizes, null, false);
   }
 
+  // ---------- trânsito vivo (v15.1): carros andando pela grade,
+  // respeitando semáforo (verde anda, amarelo para se der, vermelho
+  // para antes da faixa, fila atrás), virando nos cruzamentos.
+  // Partes instanciadas dinâmicas: 9 draw calls pra frota inteira.
+  const eixos = Array.from({ length: ruas }, (_, i) => -meio + i * passo);
+  const FAIXA = 1.95; // centro da faixa de rolamento (mão direita)
+  function estadoSemaforo(horiz, t = tempo) {
+    const ciclo = ((t % 14) + 14) % 14;
+    if (horiz) return ciclo < 6 ? 'verde' : ciclo < 7 ? 'amarelo' : 'vermelho';
+    return ciclo < 7 ? 'vermelho' : ciclo < 13 ? 'verde' : 'amarelo';
+  }
+  const N_CARROS = opcoes.transito === false ? 0 : (opcoes.carrosTransito ?? 16);
+  const carrosT = [];
+  const estatTransito = { paradasVermelho: 0, arrancadasVerde: 0, viradas: 0 };
+  function faixaDe(horiz, dir, eixo) {
+    // ponto da faixa: rua horiz (ao longo de x) em z=eixo; vert em x=eixo
+    return horiz ? eixo + dir * FAIXA : eixo - dir * FAIXA;
+  }
+  function proximoCruzamento(carro) {
+    const pos = carro.horiz ? carro.x : carro.z;
+    let melhor = null;
+    for (const e of eixos) {
+      const d = (e - pos) * carro.dir;
+      if (d > 1 && (melhor === null || d < melhor.d)) melhor = { eixo: e, d };
+    }
+    return melhor; // null = fim da grade (vira na borda)
+  }
+  function definirRota(carro) {
+    const cruz = proximoCruzamento(carro);
+    carro.cruz = cruz;
+    carro.pontoParada = null;
+    if (!cruz) { // passou da grade: retorno (U) pra faixa contrária
+      const pos = carro.horiz ? carro.x : carro.z;
+      const faixaNova = faixaDe(carro.horiz, -carro.dir, carro.eixo);
+      carro.virando = {
+        horiz: carro.horiz, dir: -carro.dir, eixo: carro.eixo,
+        apice: carro.horiz ? { x: pos + carro.dir * 8, z: faixaNova }
+                           : { x: faixaNova, z: pos + carro.dir * 8 },
+        saida: carro.horiz ? { x: pos + carro.dir * 1, z: faixaNova }
+                           : { x: faixaNova, z: pos + carro.dir * 1 },
+      };
+      carro.cruz = { eixo: carro.dir > 0 ? eixos[eixos.length - 1] : eixos[0], d: 0 };
+      carro.pontoParada = null; carro.dentroCruzamento = true;
+      return;
+    }
+    const c = carro.cruz.eixo;
+    const parada = c - carro.dir * (largAsfalto / 2 + 2.4); // antes da faixa
+    carro.pontoParada = carro.horiz
+      ? { x: parada, z: faixaDe(true, carro.dir, carro.eixo) }
+      : { x: faixaDe(false, carro.dir, carro.eixo), z: parada };
+    carro.dentroCruzamento = false;
+  }
+  for (let k = 0; k < N_CARROS; k++) {
+    const horiz = rng() < 0.5, dir = rng() < 0.5 ? 1 : -1;
+    const eixo = eixos[(rng() * ruas) | 0];
+    let aoLongo = (rng() * 2 - 1) * (meio - 8);
+    // não nascer em cima de cruzamento nem de outro carro
+    aoLongo += Math.sign(aoLongo || 1) * 9;
+    const carro = {
+      horiz, dir, eixo, vel: 0, velMax: 7.5 + rng() * 3.5,
+      rumo: horiz ? dir * Math.PI / 2 : (dir > 0 ? 0 : Math.PI),
+      cor: new THREE.Color(CORES_CARRO[(rng() * CORES_CARRO.length) | 0]),
+      rodaAng: 0, paradoNoSinal: false, virando: null,
+      x: horiz ? aoLongo : faixaDe(false, dir, eixo),
+      z: horiz ? faixaDe(true, dir, eixo) : aoLongo,
+    };
+    definirRota(carro);
+    carrosT.push(carro);
+  }
+  // malhas instanciadas dinâmicas das partes
+  const partesT = {};
+  if (N_CARROS) {
+    const defsT = {
+      pintura: [caixa, std({ roughness: 0.34, metalness: 0.55 }), true],
+      vidro: [caixa, std({ color: 0x2c4256, roughness: 0.12, metalness: 0.4 }), true],
+      escuro: [caixa, std({ color: 0x1e1e22, roughness: 0.85 }), false],
+      farol: [caixa, std({ color: 0xfff2cc, emissive: 0xffdf9a, emissiveIntensity: opcoes.horario === 'noite' ? 2.4 : 0.7 }), false],
+      lanterna: [caixa, std({ color: 0xa8281e, emissive: 0x9a1a10, emissiveIntensity: 0.9 }), false],
+      roda: [cilindro, std({ color: 0x17171a, roughness: 0.95 }), true],
+      poeira: [caixa, std({ color: 0x8a7355, transparent: true, opacity: 0.30, roughness: 1 }), false],
+      contato: [plano, new THREE.MeshBasicMaterial({ color: 0x14100c, transparent: true, opacity: 0.42, depthWrite: false }), false],
+    };
+    for (const [nome, [geo, mat, sombra]] of Object.entries(defsT)) {
+      const n = nome === 'roda' ? N_CARROS * 4 : nome === 'farol' || nome === 'lanterna' ? N_CARROS * 2 : N_CARROS;
+      const malha = new THREE.InstancedMesh(geo, mat, n);
+      malha.castShadow = sombra; malha.receiveShadow = false;
+      malha.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      malha.frustumCulled = false;
+      grupo.add(malha); partesT[nome] = malha;
+    }
+    carrosT.forEach((carro, i) => partesT.pintura.setColorAt(i, carro.cor));
+    if (partesT.pintura.instanceColor) partesT.pintura.instanceColor.needsUpdate = true;
+  }
+  const _m = new THREE.Matrix4(), _base = new THREE.Matrix4(), _q = new THREE.Quaternion(),
+    _e = new THREE.Euler(), _v = new THREE.Vector3(), _sv = new THREE.Vector3();
+  function matrizLocal(x, y, z, sx, sy, sz, rx = 0, rz = 0) {
+    _e.set(rx, 0, rz); _q.setFromEuler(_e);
+    return _m.compose(_v.set(x, y, z), _q, _sv.set(sx, sy, sz));
+  }
+  function desenharTransito() {
+    if (!N_CARROS) return;
+    carrosT.forEach((carro, i) => {
+      _e.set(0, carro.rumo, 0); _q.setFromEuler(_e);
+      _base.compose(_v.set(carro.x, 0, carro.z), _q, _sv.set(1, 1, 1));
+      const poe = (nome, idx, x, y, z, sx, sy, sz, rx = 0, rz = 0) =>
+        partesT[nome].setMatrixAt(idx, _base.clone().multiply(matrizLocal(x, y, z, sx, sy, sz, rx, rz)));
+      poe('pintura', i, 0, 0.56, 0, 1.75, 0.52, 4.1);
+      poe('vidro', i, 0, 1.06, -0.22, 1.55, 0.52, 1.95);
+      poe('escuro', i, 0, 0.38, 0, 1.78, 0.22, 4.24);
+      poe('poeira', i, 0, 0.30, 0, 1.77, 0.2, 4.12);
+      poe('contato', i, 0, 0.03, 0, 2.3, 4.7, 1, -Math.PI / 2);
+      for (const [k, x] of [-0.58, 0.58].entries()) {
+        poe('farol', i * 2 + k, x, 0.68, 2.06, 0.42, 0.16, 0.05);
+        poe('lanterna', i * 2 + k, x, 0.70, -2.06, 0.42, 0.15, 0.05);
+      }
+      [[-0.82, 1.35], [0.82, 1.35], [-0.82, -1.35], [0.82, -1.35]].forEach(([x, z], k) =>
+        poe('roda', i * 4 + k, x, 0.34, z, 0.24, 0.68, 0.68, carro.rodaAng, Math.PI / 2));
+    });
+    for (const malha of Object.values(partesT)) malha.instanceMatrix.needsUpdate = true;
+  }
+  function passoTransito(dt) {
+    for (const carro of carrosT) {
+      let velAlvo = carro.velMax;
+      // semáforo do próximo cruzamento
+      if (!carro.virando && carro.pontoParada) {
+        const distParada = Math.hypot(carro.pontoParada.x - carro.x, carro.pontoParada.z - carro.z);
+        const aoLongo = carro.horiz ? carro.x : carro.z;
+        const passouParada = (aoLongo - (carro.horiz ? carro.pontoParada.x : carro.pontoParada.z)) * carro.dir > 0.4;
+        const sinal = estadoSemaforo(carro.horiz);
+        if (!passouParada && distParada < 34) {
+          const distFreio = carro.vel * carro.vel / (2 * 3.2) + 1.6;
+          const deveParar = sinal === 'vermelho' || (sinal === 'amarelo' && distParada > distFreio);
+          if (deveParar) {
+            velAlvo = Math.min(velAlvo, Math.max(0, (distParada - 0.7) * 0.55));
+            if (carro.vel < 0.25 && distParada < 3.2 && !carro.paradoNoSinal) {
+              carro.paradoNoSinal = true; estatTransito.paradasVermelho++;
+            }
+          }
+        }
+        if (carro.paradoNoSinal && sinal === 'verde') {
+          carro.paradoNoSinal = false; estatTransito.arrancadasVerde++;
+        }
+        // chegou no cruzamento: decide reto ou virar
+        if (passouParada && !carro.dentroCruzamento) {
+          carro.dentroCruzamento = true;
+          const naBorda = carro.cruz.eixo === eixos[0] || carro.cruz.eixo === eixos[eixos.length - 1];
+          const querVirar = naBorda ? rng() < 0.85 : rng() < 0.42;
+          if (querVirar) {
+            const novoDir = rng() < 0.5 ? 1 : -1;
+            carro.virando = {
+              horiz: !carro.horiz, dir: novoDir,
+              eixo: carro.cruz.eixo, // nova rua é a transversal
+              // ápice no meio do cruzamento (não corta quarteirão/calçada)
+              apice: carro.horiz
+                ? { x: (carro.cruz.eixo + faixaDe(false, novoDir, carro.cruz.eixo)) / 2,
+                    z: (faixaDe(true, carro.dir, carro.eixo) + carro.eixo) / 2 }
+                : { x: (faixaDe(false, carro.dir, carro.eixo) + carro.eixo) / 2,
+                    z: (carro.cruz.eixo + faixaDe(true, novoDir, carro.cruz.eixo)) / 2 },
+              // ponto de saída já na faixa certa da nova rua
+              saida: carro.horiz
+                ? { x: faixaDe(false, novoDir, carro.cruz.eixo), z: carro.eixo + novoDir * (largAsfalto / 2 + 3.5) }
+                : { x: carro.eixo + novoDir * (largAsfalto / 2 + 3.5), z: faixaDe(true, novoDir, carro.cruz.eixo) },
+            };
+            estatTransito.viradas++;
+          }
+        }
+      }
+      // fila: carro à frente na mesma faixa
+      for (const outro of carrosT) {
+        if (outro === carro) continue;
+        const dx = outro.x - carro.x, dz = outro.z - carro.z;
+        const frente = dx * Math.sin(carro.rumo) + dz * Math.cos(carro.rumo);
+        const lado = Math.abs(dx * Math.cos(carro.rumo) - dz * Math.sin(carro.rumo));
+        if (frente > 0.5 && frente < 9 && lado < 1.15)
+          velAlvo = Math.min(velAlvo, Math.max(0, (frente - 5.6) * 0.9) + outro.vel * 0.85);
+      }
+      if (carro.virando) velAlvo = Math.min(velAlvo, 4.6);
+      // acelera/freia com limite físico
+      const taxa = velAlvo > carro.vel ? 2.6 : 4.6;
+      carro.vel += clamp(velAlvo - carro.vel, -taxa * dt, taxa * dt);
+      if (carro.vel < 0.02 && velAlvo < 0.02) carro.vel = 0;
+      // direção: reto na faixa ou curva suave pra saída
+      let rumoAlvo = carro.horiz ? carro.dir * Math.PI / 2 : (carro.dir > 0 ? 0 : Math.PI);
+      if (carro.virando) {
+        const s = carro.virando.apice || carro.virando.saida;
+        rumoAlvo = Math.atan2(s.x - carro.x, s.z - carro.z);
+        if (carro.virando.apice && Math.hypot(s.x - carro.x, s.z - carro.z) < 2.2)
+          carro.virando.apice = null;
+        else if (!carro.virando.apice && Math.hypot(s.x - carro.x, s.z - carro.z) < 2.6) {
+          carro.horiz = carro.virando.horiz; carro.dir = carro.virando.dir;
+          carro.eixo = carro.virando.eixo; carro.virando = null;
+          definirRota(carro);
+        }
+      } else if (carro.dentroCruzamento) {
+        // saiu do cruzamento seguindo reto: próxima rota
+        const aoLongo = carro.horiz ? carro.x : carro.z;
+        if ((aoLongo - carro.cruz.eixo) * carro.dir > largAsfalto / 2 + 3.5) definirRota(carro);
+      }
+      let dif = rumoAlvo - carro.rumo;
+      while (dif > Math.PI) dif -= Math.PI * 2;
+      while (dif < -Math.PI) dif += Math.PI * 2;
+      carro.rumo += clamp(dif, -dt * 2.5, dt * 2.5);
+      carro.x += Math.sin(carro.rumo) * carro.vel * dt;
+      carro.z += Math.cos(carro.rumo) * carro.vel * dt;
+      carro.rodaAng += carro.vel * dt / 0.34;
+      // nunca sair da grade
+      carro.x = clamp(carro.x, -extensao + 3, extensao - 3);
+      carro.z = clamp(carro.z, -extensao + 3, extensao - 3);
+    }
+    desenharTransito();
+  }
+  desenharTransito();
+
   let tempo = 0;
   return {
     grupo, colisores, semaforos,
     limites: extensao - 4,
     spawn: { x: 0, z: 17 },
-    estatisticas: { instancias, colisores: colisores.lista.length, ruas, passo },
+    get tempo() { return tempo; },
+    transito: { carros: carrosT, estadoSemaforo, estatisticas: estatTransito },
+    estatisticas: { instancias, colisores: colisores.lista.length, ruas, passo, carrosTransito: N_CARROS },
     atualizar(dt) {
       tempo += dt;
-      const ciclo = (tempo % 14);
       for (const s of semaforos) {
-        const verde = s.fase === 0 ? ciclo < 6 : ciclo >= 7 && ciclo < 13;
-        const amarelo = s.fase === 0 ? ciclo >= 6 && ciclo < 7 : ciclo >= 13;
-        s.luzes[0].material.color.setHex(!verde && !amarelo ? 0xff4a34 : 0x571a12);
-        s.luzes[1].material.color.setHex(amarelo ? 0xffc44a : 0x5a4214);
-        s.luzes[2].material.color.setHex(verde ? 0x4aff7a : 0x145a28);
+        const sinal = estadoSemaforo(s.eixo === 'h');
+        s.luzes[0].material.color.setHex(sinal === 'vermelho' ? 0xff4a34 : 0x571a12);
+        s.luzes[1].material.color.setHex(sinal === 'amarelo' ? 0xffc44a : 0x5a4214);
+        s.luzes[2].material.color.setHex(sinal === 'verde' ? 0x4aff7a : 0x145a28);
       }
+      // subpassos pra freio/fila estáveis em dt grande
+      let resto = Math.min(dt, 0.12);
+      while (resto > 0) { const h = Math.min(resto, 1 / 30); passoTransito(h); resto -= h; }
     },
   };
 }

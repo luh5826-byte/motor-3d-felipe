@@ -3,7 +3,7 @@
 // criarCena3D({ modo: 'cidade' }). O jogo é só lógica + rider.
 import * as THREE from 'three';
 import { criarCena3D, criarControles, criarJoystick, criarCameraArrasto,
-  criarRider, CSS_HUD, clamp, lerp } from '../engine/index.js';
+  criarRider, criarSomCidade, CSS_HUD, clamp, lerp } from '../engine/index.js';
 
 document.getElementById('css-hud').textContent = CSS_HUD;
 const params = new URLSearchParams(location.search);
@@ -31,15 +31,18 @@ const estado = {
   x: cena.cidade.spawn.x, z: cena.cidade.spawn.z,
   rumo: Math.PI, vel: 0, tempo: 0, modo: 'pe', comecou: false,
 };
-function comecar() { estado.comecou = true; $('menu').classList.add('oculto'); }
+const som = criarSomCidade(cena.cidade);
+function comecar() { estado.comecou = true; $('menu').classList.add('oculto'); som.iniciar(); }
+$('btn-som').addEventListener('click', () => { $('btn-som').textContent = som.alternar() ? 'SOM: ON' : 'SOM: OFF'; });
 $('btn-comecar').addEventListener('click', comecar);
 if (params.has('auto') || params.has('foto')) comecar();
 // ângulos de QA: rua (avenida), cruzamento, vista (quarteirão de cima)
 const angulo = params.get('cam') || 'rua';
 if (angulo === 'cruzamento') { estado.x = 3.2; estado.z = 16; estado.rumo = Math.PI; }
+if (angulo === 'toldo') { estado.x = 0.5; estado.z = 22; estado.rumo = Math.PI; }
 if (angulo === 'vista') { estado.x = 0; estado.z = 0; estado.rumo = Math.PI * 0.75; }
 if (params.has('skate')) estado.modo = 'skate';
-window.__game = { estado, cena };
+window.__game = { estado, cena, som, transito: cena.cidade.transito };
 
 function fmtTempo(t) { const m = Math.floor(t / 60), s = t - m * 60; return m + ':' + s.toFixed(1).padStart(4, '0'); }
 const camPos = new THREE.Vector3(), alvo = new THREE.Vector3();
@@ -85,8 +88,8 @@ function quadro(agora) {
   });
 
   // câmera seguindo atrás, arrasto gira ao redor
-  const dist = angulo === 'vista' && params.has('foto') ? 62 : 8.5;
-  const alt = angulo === 'vista' && params.has('foto') ? 46 : 3.6 + camArrasto.pitch * 5;
+  const dist = angulo === 'vista' && params.has('foto') ? 62 : angulo === 'toldo' ? 6.5 : 8.5;
+  const alt = angulo === 'vista' && params.has('foto') ? 46 : angulo === 'toldo' ? 2.6 : 3.6 + camArrasto.pitch * 5;
   const yawCam = estado.rumo + Math.PI + camArrasto.yaw;
   camPos.set(estado.x + Math.sin(yawCam) * dist, alt, estado.z + Math.cos(yawCam) * dist);
   if (primeiroQuadro) { cena.camera.position.copy(camPos); primeiroQuadro = false; }
@@ -95,6 +98,7 @@ function quadro(agora) {
   cena.camera.lookAt(alvo);
   $('tempo').textContent = fmtTempo(estado.tempo);
   $('vel').textContent = Math.round(estado.vel * 3.6);
+  som.atualizar(dt, estado);
   cena.quadro(dt, alvo);
 }
 requestAnimationFrame(quadro);

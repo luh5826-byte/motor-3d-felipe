@@ -73,7 +73,9 @@ selo de modo — nunca tela preta.
 ```
 engine/     núcleo reutilizável (módulos ES, API simples)
   cena3d.js      criarCena3D() — monta tudo (modo estrada ou cidade)
-  cidade.js      modo cidade: grade de ruas, quarteirões, prédios/comércio, semáforos
+  cidade.js      modo cidade: grade, prédios/comércio, semáforos + trânsito vivo respeitando o sinal
+  toldo.js       toldo de tecido listrado gasto c/ babado/estrutura, abaixo da placa
+  som-cidade.js  som urbano por código (ambiente/motor/buzina/clique do semáforo)
   clima.js       chuva opcional (padrão limpo/seco); horários em luz.js
   renderer.js    WebGPU -> fallback WebGL + selo de modo
   luz.js         fim de tarde, sombras, névoa, HDRI

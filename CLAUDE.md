@@ -59,6 +59,22 @@ troque o modo, não o nome.
   molhado reflexivo) **só quando o pedido mencionar chuva** ou clima
   chuvoso. Combinável com qualquer horário e modo.
 
+## Trânsito, som e toldo (v15.1)
+
+- Modo cidade tem **trânsito vivo**: carros andando pela grade
+  respeitando o semáforo (verde anda, amarelo para se der, vermelho
+  para antes da faixa, fila atrás), virando nos cruzamentos.
+  Estado em `cena.cidade.transito` (`carros`,
+  `estadoSemaforo(horiz)`, `estatisticas`). Não recrie trânsito nem
+  semáforo por fora; desligar só com `cidade: { transito: false }`.
+- **Som urbano** gerado por código: `criarSomCidade(cena.cidade)`,
+  `som.iniciar()` no clique de começar (autoplay), `som.atualizar(dt,
+  posicaoJogador)` no loop — ambiente, motor dos carros próximos,
+  buzina e clique do semáforo de pedestre. Sem asset externo.
+- **Toldo de comércio** é tecido listrado gasto com caimento, babado
+  e estrutura metálica, sempre **abaixo da placa** — placa legível,
+  nunca tampada por toldo/sacada. Vale cidade e estrada.
+
 ## Padrão gráfico (piso, nunca menos)
 
 - Cena 3D real, materiais PBR reais (cor + normal + rugosidade).
