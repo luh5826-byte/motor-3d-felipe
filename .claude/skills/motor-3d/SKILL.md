@@ -48,3 +48,20 @@ nada low-poly limpinho. Jogo idle é 2.5D e não usa o motor.
   conferir SHA-256 `3744a463f0cef3da47ae23980900bdfd71fb49a7ace3fc2a2ab0140c124b6ad8`
   e extrair na raiz gerando `assets/`. Sem eles o motor abre com
   procedurais de reserva; qualidade completa pede o pacote.
+
+## Escolha do modo (v15 — regra dura)
+
+O motor tem DOIS modos. Escolha pelo pedido, nunca pelo hábito:
+
+- Pediu **cidade, mundo aberto urbano, bairro, ruas/prédios** →
+  `criarCena3D({ canvas, assetsUrl, modo: 'cidade' })` — grade de ruas
+  cruzando, quarteirões, prédios com comércio no térreo, cruzamentos
+  com faixa e semáforo, calçadas, carros estacionados, colisão no
+  mundo XZ (`cena.cidade.colisores.resolver(x0,z0,x1,z1,raio)`).
+  Template: `template-cidade/` (`npm run build:cidade`).
+- Pediu **descida, estrada, costa, longboard, vila costeira** →
+  `criarCena3D({ canvas, assetsUrl })` (modo estrada, padrão).
+
+**Nunca entregar a estrada costeira renomeada como cidade.** Se o
+pedido é cidade e a cena tem uma rua só descendo pro mar, está errado:
+troque o modo, não o nome.

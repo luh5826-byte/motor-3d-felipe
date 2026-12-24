@@ -30,6 +30,23 @@ O jogo entra só com lógica, personagem, regras e telas próprias. Luz, PBR,
 terreno, montanhas, vegetação, vila, rua, carros, mobiliário, mar, poeira,
 colisão e qualidade adaptativa vêm prontos do motor.
 
+## Escolha do modo (v15 — regra dura)
+
+O motor tem DOIS modos. Escolha pelo pedido, nunca pelo hábito:
+
+- Pediu **cidade, mundo aberto urbano, bairro, ruas/prédios** →
+  `criarCena3D({ canvas, assetsUrl, modo: 'cidade' })` — grade de ruas
+  cruzando, quarteirões, prédios com comércio no térreo, cruzamentos
+  com faixa e semáforo, calçadas, carros estacionados, colisão no
+  mundo XZ (`cena.cidade.colisores.resolver(x0,z0,x1,z1,raio)`).
+  Template: `template-cidade/` (`npm run build:cidade`).
+- Pediu **descida, estrada, costa, longboard, vila costeira** →
+  `criarCena3D({ canvas, assetsUrl })` (modo estrada, padrão).
+
+**Nunca entregar a estrada costeira renomeada como cidade.** Se o
+pedido é cidade e a cena tem uma rua só descendo pro mar, está errado:
+troque o modo, não o nome.
+
 ## Padrão gráfico (piso, nunca menos)
 
 - Cena 3D real, materiais PBR reais (cor + normal + rugosidade).

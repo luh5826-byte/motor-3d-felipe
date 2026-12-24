@@ -3,7 +3,7 @@
 Motor gráfico 3D reutilizável. A ideia: ao instalar, o gráfico já fica
 nesta qualidade — o usuário só fala **"cria um jogo 3D"** e, quando abre,
 os gráficos já estão assim. Extraído do Descida do Sol (longboard costeiro
-ao pôr do sol), o jogo que definiu o padrão. Versão atual: **v14**.
+ao pôr do sol), o jogo que definiu o padrão. Versão atual: **v15** (modo cidade).
 
 ## Prompt pronto pra colar em qualquer IA
 
@@ -39,6 +39,9 @@ npm install three github:luh5826-byte/motor-3d-felipe
 import { criarCena3D, criarControles, criarRider, CSS_HUD } from 'motor-3d-felipe';
 
 const cena = await criarCena3D({ canvas, assetsUrl: '../assets' });
+// cidade/mundo aberto urbano: modo: 'cidade' (grade de ruas, prédios,
+// comércio, semáforos; colisão em cena.cidade.colisores, mundo XZ)
+const cenaCidade = await criarCena3D({ canvas, assetsUrl: '../assets', modo: 'cidade' });
 // cena.scene / cena.camera / cena.estrada / cena.modo (GPU)
 // no loop: cena.quadro(dt, posicaoDoJogador);
 ```
@@ -66,7 +69,8 @@ selo de modo — nunca tela preta.
 
 ```
 engine/     núcleo reutilizável (módulos ES, API simples)
-  cena3d.js      criarCena3D() — monta tudo
+  cena3d.js      criarCena3D() — monta tudo (modo estrada ou cidade)
+  cidade.js      modo cidade: grade de ruas, quarteirões, prédios/comércio, semáforos
   renderer.js    WebGPU -> fallback WebGL + selo de modo
   luz.js         fim de tarde, sombras, névoa, HDRI
   materiais.js   PBR procedural de reserva + CC0 real por cima
@@ -85,7 +89,8 @@ engine/     núcleo reutilizável (módulos ES, API simples)
   poeira.js      partículas finas de derrapagem
   controles.js   toque + teclado, HUD minimalista
   qualidade.js   perfil alto com queda automática se o FPS cair
-template/   joguinho mínimo que prova o motor (descer, andar, cair, olhar)
+template/   joguinho mínimo do modo estrada (descer, andar, cair, olhar)
+template-cidade/  joguinho mínimo do modo cidade (andar/skate pela grade)
 assets/     PBR CC0 do Poly Haven (ver assets/CREDITOS.md)
 docs/       guia de qualidade
 tools/      captura de screenshot real headless

@@ -1,29 +1,24 @@
 {
-  "dependencies": {
-    "three": "^0.188.0"
-  },
-  "description": "Motor gráfico 3D reutilizável do Felipe: pediu jogo 3D, o gráfico já abre no padrão realista do Descida do Sol (WebGPU primeiro, fallback WebGL).",
-  "devDependencies": {
-    "esbuild": "^0.28.2"
-  },
-  "exports": {
-    ".": "./engine/index.js"
-  },
-  "main": "engine/index.js",
-  "name": "motor-3d-felipe",
-  "private": true,
-  "scripts": {
-    "build": "esbuild template/main.js --bundle --minify --format=esm --outfile=template/bundle.js",
-    "captura": "node tools/capturar.mjs \"http://127.0.0.1:8931/template/?auto=1\" qa/template-descida.png 7 1280 720",
-    "dev": "npm run build && python3 -m http.server 8931"
-  },
-  "type": "module",
-  "version": "14.0.0",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/luh5826-byte/motor-3d-felipe.git"
-  },
-  "peerDependencies": {
-    "three": "^0.188.0"
-  }
+ "dependencies": {
+  "three": "^0.188.0"
+ },
+ "description": "Motor gráfico 3D reutilizável do Felipe: pediu jogo 3D, o gráfico já abre no padrão realista do Descida do Sol (WebGPU primeiro, fallback WebGL).",
+ "devDependencies": {
+  "esbuild": "^0.28.2"
+ },
+ "exports": {
+  ".": "./engine/index.js"
+ },
+ "main": "engine/index.js",
+ "name": "motor-3d-felipe",
+ "private": true,
+ "scripts": {
+  "build": "esbuild template/main.js --bundle --minify --format=esm --outfile=template/bundle.js",
+  "captura": "node tools/capturar.mjs \"http://127.0.0.1:8931/template/?auto=1\" qa/template-descida.png 7 1280 720",
+  "dev": "npm run build && python3 -m http.server 8931",
+  "build:cidade": "esbuild template-cidade/main.js --bundle --minify --format=esm --outfile=template-cidade/bundle.js",
+  "build:tudo": "npm run build && npm run build:cidade"
+ },
+ "type": "module",
+ "version": "0.2.0"
 }

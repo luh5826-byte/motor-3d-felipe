@@ -22,6 +22,7 @@ import { criarMobiliario } from './mobiliario.js';
 import { criarDetalheRua } from './detalhe-rua.js';
 import { Poeira } from './poeira.js';
 import { criarColisores } from './colisao.js';
+import { criarCidade } from './cidade.js';
 import { criarMarcasRoda } from './marcas.js';
 import { QualidadeAdaptativa } from './qualidade.js';
 
@@ -35,6 +36,7 @@ export async function criarCena3D(opcoes = {}) {
   const camera = new THREE.PerspectiveCamera(opcoes.fov ?? 62, innerWidth / innerHeight, 0.1, 1600);
   const luz = criarLuzFimDeTarde(scene, opcoes.luz);
   const mats = criarMateriais();
+  if (opcoes.modo === 'cidade') return criarCenaCidade(opcoes, canvas, assetsUrl, renderer, modo, scene, camera, luz, mats);
   const estrada = criarEstradaCosteira(scene, mats, opcoes.estrada);
   criarTerrenoEstrada(scene, estrada, mats.terreno);
   criarMontanhasPadrao(scene, mats.montanha);
@@ -89,6 +91,50 @@ export async function criarCena3D(opcoes = {}) {
       if (alvo) luz.atualizar(alvo);
       vegetacao.atualizar(tempo);
       mar.atualizar(tempo);
+      poeira.atualizar(dt);
+      marcas.atualizar(dt);
+      qualidade.atualizar(dt);
+      renderer.render(scene, camera);
+    },
+    info() {
+      const i = renderer.info?.render ?? {};
+      return { calls: i.calls ?? 0, triangles: i.triangles ?? 0, fps: qualidade.fps };
+    },
+  };
+  addEventListener('resize', () => api.redimensionar());
+  return api;
+}
+
+// Modo cidade (v15): mesma luz/PBR/selo/qualidade, cenário urbano em
+// grade. API: cena.cidade.colisores (mundo XZ), cena.quadro(dt, alvo).
+async function criarCenaCidade(opcoes, canvas, assetsUrl, renderer, modo, scene, camera, luz, mats) {
+  const { criarMontanhasPadrao } = await import('./terreno.js');
+  criarMontanhasPadrao(scene, mats.montanha);
+  const cidade = criarCidade(scene, mats, opcoes.cidade);
+  const poeira = new Poeira(scene);
+  const marcas = criarMarcasRoda(scene);
+  scene.traverse((o) => { if (o.material && 'envMapIntensity' in o.material && !o.material.userData.envFixo) o.material.envMapIntensity = 0.22; });
+  const qualidade = new QualidadeAdaptativa(renderer,
+    { pixelRatioMax: opcoes.pixelRatioMax, ...opcoes.qualidade });
+  qualidade.aplicar();
+  const pronto = (async () => {
+    const okPBR = await aplicarPBRCC0(mats, assetsUrl).catch(() => false);
+    const okHDRI = await aplicarCeuHDRI(scene, renderer, `${assetsUrl}/ceu.hdr`, luz).catch(() => false);
+    return { okPBR, okHDRI };
+  })();
+  if (opcoes.aguardarAssets !== false) await pronto;
+  const api = {
+    scene, camera, renderer, modo, mats, luz, cidade,
+    colisores: cidade.colisores, poeira, marcas, qualidade, pronto,
+    redimensionar() {
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      configurarRenderer(renderer, innerWidth, innerHeight, opcoes.pixelRatioMax ?? 2.0);
+      qualidade.aplicar();
+    },
+    quadro(dt, alvo) {
+      if (alvo) luz.atualizar(alvo);
+      cidade.atualizar(dt);
       poeira.atualizar(dt);
       marcas.atualizar(dt);
       qualidade.atualizar(dt);

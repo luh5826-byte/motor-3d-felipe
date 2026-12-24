@@ -1,5 +1,20 @@
 # Changelog
 
+## v15 — modo cidade de verdade
+
+- Novo `engine/cidade.js` + `criarCena3D({ modo: 'cidade' })`: grade de
+  ruas cruzando (5x5 cruzamentos), quarteirões com prédios de 2–9
+  andares (janela acesa/apagada, sacada, caixa d'água, antena),
+  comércio no térreo (vitrine, toldo, placa), faixas de pedestre,
+  semáforos que ciclam, calçadas/meio-fio, postes com fios, árvores de
+  rua, carros estacionados com filtro nosso, hidrante/orelhão/banco.
+  Tudo instanciado; colisão no mundo XZ registrada por módulo.
+- `template-cidade/`: andar/skate pela grade com câmera seguindo.
+- Instruções pra IA escolherem o modo pelo pedido: cidade/mundo aberto
+  urbano = modo cidade; descida/estrada/costa = modo estrada. Nunca
+  entregar a estrada renomeada como cidade.
+- Modo estrada intacto (sem regressão). Assets da release v14 servem.
+
 ## v14 — correções do teste no aparelho
 
 - Casas assentadas no terreno (53 conferidas, 0 flutuando) e fora da
