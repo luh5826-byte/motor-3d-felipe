@@ -13,6 +13,8 @@ const cena = await criarCena3D({
   canvas: $('c'),
   assetsUrl: '../assets',
   modo: 'cidade',
+  horario: params.get('horario') || undefined,
+  clima: params.get('clima') || undefined,
   forcarGPU: params.get('gpu') || undefined,
   foto: params.has('foto'),
   pixelRatioMax: params.get('pr') ? Number(params.get('pr')) : undefined,

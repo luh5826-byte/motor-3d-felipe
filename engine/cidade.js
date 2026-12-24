@@ -185,7 +185,7 @@ export function criarCidade(scene, mats, opcoes = {}) {
   const texCal = texCalcada(rng);
   const matRua = (tex, rx, ry, rough) => {
     const t = tex.clone(); t.needsUpdate = true; t.repeat.set(rx, ry);
-    return new THREE.MeshStandardMaterial({ map: t, roughness: rough, metalness: 0.02 });
+    return new THREE.MeshStandardMaterial({ map: t, roughness: opcoes.clima === 'chuva' && rough < 0.95 ? 0.42 : rough, metalness: 0.02, envMapIntensity: opcoes.clima === 'chuva' ? 0.34 : 0.22 });
   };
   const comp = extensao * 2;
   for (let i = 0; i < ruas; i++) {
@@ -483,7 +483,7 @@ export function criarCidade(scene, mats, opcoes = {}) {
     telhado: [caixa, matTelhado, false],
     caixaDagua: [cilindro, matCaixa, true],
     antena: [cilindro, std({ color: 0x3a3a3e, roughness: 0.6, metalness: 0.6 }), false],
-    vitrine: [caixa, std({ map: texVitrine(rng), emissive: 0xcf8438, emissiveIntensity: 0.30, roughness: 0.22 }), false],
+    vitrine: [caixa, std({ map: texVitrine(rng), emissive: 0xcf8438, emissiveIntensity: opcoes.horario === 'noite' ? 0.85 : 0.30, roughness: 0.22 }), false],
     toldo: [caixa, std({ roughness: 0.92 }), true],
     porta: [caixa, std({ color: 0x4a3626, roughness: 0.9 }), false],
     sacada: [caixa, std({ color: 0xb8a890, roughness: 0.98 }), true],
@@ -495,7 +495,7 @@ export function criarCidade(scene, mats, opcoes = {}) {
     poste: [cilindro, std({ color: 0x6e6258, roughness: 1 }), true],
     cruzeta: [caixa, mats.madeira, false],
     luminaria: [caixa, std({ color: 0x4a4e54, roughness: 0.6, metalness: 0.6 }), false],
-    lampada: [caixa, std({ color: 0xffd9a0, emissive: 0xffc478, emissiveIntensity: 1.6 }), false],
+    lampada: [caixa, std({ color: 0xffd9a0, emissive: 0xffc478, emissiveIntensity: opcoes.horario === 'noite' ? 3.2 : 1.6 }), false],
     posteSemaforo: [cilindro, std({ color: 0x3c4046, roughness: 0.6, metalness: 0.6 }), true],
     caixaSemaforo: [caixa, std({ color: 0x22242a, roughness: 0.7 }), true],
     carroPintura: [caixa, std({ roughness: 0.34, metalness: 0.55 }), true],

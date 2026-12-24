@@ -23,6 +23,7 @@ import { criarDetalheRua } from './detalhe-rua.js';
 import { Poeira } from './poeira.js';
 import { criarColisores } from './colisao.js';
 import { criarCidade } from './cidade.js';
+import { criarChuva } from './clima.js';
 import { criarMarcasRoda } from './marcas.js';
 import { QualidadeAdaptativa } from './qualidade.js';
 
@@ -34,9 +35,17 @@ export async function criarCena3D(opcoes = {}) {
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(opcoes.fov ?? 62, innerWidth / innerHeight, 0.1, 1600);
-  const luz = criarLuzFimDeTarde(scene, opcoes.luz);
+  const luz = criarLuzFimDeTarde(scene, { horario: opcoes.horario, ...opcoes.luz });
+  renderer.toneMappingExposure = luz.exposicao;
+  const clima = opcoes.clima === 'chuva' ? 'chuva' : 'limpo';
+  let chuva = null;
+  if (clima === 'chuva') {
+    scene.fog.color.setHex(0x8a99a4); scene.fog.density *= 2.1;
+    luz.sol.intensity *= 0.55; luz.hemi.intensity *= 0.9;
+    chuva = criarChuva(scene, opcoes.chuva);
+  }
   const mats = criarMateriais();
-  if (opcoes.modo === 'cidade') return criarCenaCidade(opcoes, canvas, assetsUrl, renderer, modo, scene, camera, luz, mats);
+  if (opcoes.modo === 'cidade') return criarCenaCidade(opcoes, canvas, assetsUrl, renderer, modo, scene, camera, luz, mats, clima, chuva);
   const estrada = criarEstradaCosteira(scene, mats, opcoes.estrada);
   criarTerrenoEstrada(scene, estrada, mats.terreno);
   criarMontanhasPadrao(scene, mats.montanha);
@@ -61,6 +70,7 @@ export async function criarCena3D(opcoes = {}) {
   colisores.registrar({ s: estrada.comprimento / 2, t: -4.95, meiaS: estrada.comprimento / 2, meiaT: 0.25, tipo: 'guard-rail' });
   const poeira = new Poeira(scene);
   const marcas = criarMarcasRoda(scene);
+  if (clima === 'chuva') { mats.asfalto.roughness = 0.32; mats.asfalto.envMapIntensity = 0.65; mats.asfalto.userData.envFixo = true; }
   scene.traverse((o) => { if (o.material && 'envMapIntensity' in o.material && !o.material.userData.envFixo) o.material.envMapIntensity = 0.22; });
   mar.mesh.material.envMapIntensity = 0.05; // v14: respeita o reflexo contido da v13 (antes a cena sobrescrevia p/ 0.08) // mar precisa do reflexo do céu (Fresnel), não do teto geral nem espelho branco
   const qualidade = new QualidadeAdaptativa(renderer,
@@ -78,7 +88,7 @@ export async function criarCena3D(opcoes = {}) {
 
   let tempo = 0;
   const api = {
-    scene, camera, renderer, modo, estrada, mats, luz, mar, casas, rua, carros, mobiliario, detalheRua, colisores, poeira, marcas, qualidade, pronto,
+    scene, camera, renderer, modo, estrada, mats, luz, mar, casas, rua, carros, mobiliario, detalheRua, colisores, poeira, marcas, qualidade, pronto, clima, horario: luz.horario,
     redimensionar() {
       camera.aspect = innerWidth / innerHeight;
       camera.updateProjectionMatrix();
@@ -93,6 +103,7 @@ export async function criarCena3D(opcoes = {}) {
       mar.atualizar(tempo);
       poeira.atualizar(dt);
       marcas.atualizar(dt);
+      if (chuva) chuva.atualizar(dt, alvo);
       qualidade.atualizar(dt);
       renderer.render(scene, camera);
     },
@@ -107,12 +118,13 @@ export async function criarCena3D(opcoes = {}) {
 
 // Modo cidade (v15): mesma luz/PBR/selo/qualidade, cenário urbano em
 // grade. API: cena.cidade.colisores (mundo XZ), cena.quadro(dt, alvo).
-async function criarCenaCidade(opcoes, canvas, assetsUrl, renderer, modo, scene, camera, luz, mats) {
+async function criarCenaCidade(opcoes, canvas, assetsUrl, renderer, modo, scene, camera, luz, mats, clima, chuva) {
   const { criarMontanhasPadrao } = await import('./terreno.js');
   criarMontanhasPadrao(scene, mats.montanha);
-  const cidade = criarCidade(scene, mats, opcoes.cidade);
+  const cidade = criarCidade(scene, mats, { horario: luz.horario, clima, ...opcoes.cidade });
   const poeira = new Poeira(scene);
   const marcas = criarMarcasRoda(scene);
+  if (clima === 'chuva') { mats.asfalto.roughness = 0.32; mats.asfalto.envMapIntensity = 0.65; mats.asfalto.userData.envFixo = true; }
   scene.traverse((o) => { if (o.material && 'envMapIntensity' in o.material && !o.material.userData.envFixo) o.material.envMapIntensity = 0.22; });
   const qualidade = new QualidadeAdaptativa(renderer,
     { pixelRatioMax: opcoes.pixelRatioMax, ...opcoes.qualidade });
@@ -124,7 +136,7 @@ async function criarCenaCidade(opcoes, canvas, assetsUrl, renderer, modo, scene,
   })();
   if (opcoes.aguardarAssets !== false) await pronto;
   const api = {
-    scene, camera, renderer, modo, mats, luz, cidade,
+    scene, camera, renderer, modo, mats, luz, cidade, clima, horario: luz.horario,
     colisores: cidade.colisores, poeira, marcas, qualidade, pronto,
     redimensionar() {
       camera.aspect = innerWidth / innerHeight;
@@ -135,6 +147,7 @@ async function criarCenaCidade(opcoes, canvas, assetsUrl, renderer, modo, scene,
     quadro(dt, alvo) {
       if (alvo) luz.atualizar(alvo);
       cidade.atualizar(dt);
+      if (chuva) chuva.atualizar(dt, alvo);
       poeira.atualizar(dt);
       marcas.atualizar(dt);
       qualidade.atualizar(dt);

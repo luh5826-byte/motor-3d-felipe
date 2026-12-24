@@ -42,6 +42,9 @@ const cena = await criarCena3D({ canvas, assetsUrl: '../assets' });
 // cidade/mundo aberto urbano: modo: 'cidade' (grade de ruas, prédios,
 // comércio, semáforos; colisão em cena.cidade.colisores, mundo XZ)
 const cenaCidade = await criarCena3D({ canvas, assetsUrl: '../assets', modo: 'cidade' });
+// horário: 'manha' | 'amanhecer' | 'fim-de-tarde' (padrão) | 'noite'
+// clima: 'limpo' (padrão, seco) | 'chuva' (só se o pedido mencionar chuva)
+const cenaManha = await criarCena3D({ canvas, assetsUrl: '../assets', modo: 'cidade', horario: 'manha' });
 // cena.scene / cena.camera / cena.estrada / cena.modo (GPU)
 // no loop: cena.quadro(dt, posicaoDoJogador);
 ```
@@ -71,6 +74,7 @@ selo de modo — nunca tela preta.
 engine/     núcleo reutilizável (módulos ES, API simples)
   cena3d.js      criarCena3D() — monta tudo (modo estrada ou cidade)
   cidade.js      modo cidade: grade de ruas, quarteirões, prédios/comércio, semáforos
+  clima.js       chuva opcional (padrão limpo/seco); horários em luz.js
   renderer.js    WebGPU -> fallback WebGL + selo de modo
   luz.js         fim de tarde, sombras, névoa, HDRI
   materiais.js   PBR procedural de reserva + CC0 real por cima

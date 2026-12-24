@@ -47,6 +47,18 @@ O motor tem DOIS modos. Escolha pelo pedido, nunca pelo hábito:
 pedido é cidade e a cena tem uma rua só descendo pro mar, está errado:
 troque o modo, não o nome.
 
+## Horário e clima (v15)
+
+- `horario: 'manha' | 'amanhecer' | 'fim-de-tarde' | 'noite'` em
+  `criarCena3D` (vale pros dois modos). Padrão: **fim de tarde**.
+  Escolha conforme o pedido: manhã/dia claro = `manha`, nascer do sol =
+  `amanhecer`, pôr do sol/fim de tarde = padrão, noite = `noite`
+  (janela/poste acesos). Sem efeito de sol lavando em nenhum.
+- `clima: 'chuva' | 'limpo'` — padrão **limpo/seco**, sem chuva e sem
+  asfalto molhado/espelhado. Chuva (partículas, névoa fechada, asfalto
+  molhado reflexivo) **só quando o pedido mencionar chuva** ou clima
+  chuvoso. Combinável com qualquer horário e modo.
+
 ## Padrão gráfico (piso, nunca menos)
 
 - Cena 3D real, materiais PBR reais (cor + normal + rugosidade).

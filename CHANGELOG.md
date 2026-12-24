@@ -13,6 +13,10 @@
 - Instruções pra IA escolherem o modo pelo pedido: cidade/mundo aberto
   urbano = modo cidade; descida/estrada/costa = modo estrada. Nunca
   entregar a estrada renomeada como cidade.
+- Horários do dia selecionáveis (`horario`): manhã clara, amanhecer,
+  fim de tarde (padrão, intacto) e noite com janela/poste acesos.
+- Clima selecionável (`clima`): padrão limpo/seco, sem asfalto molhado;
+  `chuva` liga partículas, névoa fechada e asfalto molhado reflexivo.
 - Modo estrada intacto (sem regressão). Assets da release v14 servem.
 
 ## v14 — correções do teste no aparelho
