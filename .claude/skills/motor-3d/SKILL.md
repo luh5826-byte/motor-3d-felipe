@@ -40,5 +40,11 @@ nada low-poly limpinho. Jogo idle é 2.5D e não usa o motor.
 - Carros não são prioridade; luz, material e cenário são.
 - Prévia em screenshot real do código rodando, conferido abrindo a imagem.
 - Controle/FPS só o Felipe valida no Poco X7 Pro.
-- Assets CC0 do Poly Haven em `assets/` (ver `assets/CREDITOS.md`); sem os
-  binários, o motor abre com procedurais de reserva.
+- Assets CC0 do Poly Haven em `assets/` (ver `assets/CREDITOS.md`). Os
+  binários não vão no clone: antes de criar o jogo, baixar
+  `motor-3d-assets-v14.zip` da release v14
+  (`gh release download v14 --repo luh5826-byte/motor-3d-felipe` ou
+  https://github.com/luh5826-byte/motor-3d-felipe/releases/tag/v14),
+  conferir SHA-256 `3744a463f0cef3da47ae23980900bdfd71fb49a7ace3fc2a2ab0140c124b6ad8`
+  e extrair na raiz gerando `assets/`. Sem eles o motor abre com
+  procedurais de reserva; qualidade completa pede o pacote.

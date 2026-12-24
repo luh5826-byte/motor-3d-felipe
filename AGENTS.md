@@ -59,9 +59,14 @@ colisão e qualidade adaptativa vêm prontos do motor.
 - Controle, sensibilidade e FPS só o Felipe valida no aparelho
   (Poco X7 Pro 12 GB). Screenshot/headless não declara isso resolvido.
 - Assets em `assets/` são CC0 do Poly Haven (ver `assets/CREDITOS.md`).
-  Se os binários não estiverem no clone, o motor abre com materiais
-  procedurais de reserva; baixe os CC0 pelos links dos créditos pra
-  qualidade completa.
+  Os binários (~32 MB) não vão no clone: **antes de criar qualquer jogo
+  3D**, baixe `motor-3d-assets-v14.zip` da release v14
+  (`gh release download v14 --repo luh5826-byte/motor-3d-felipe` ou
+  https://github.com/luh5826-byte/motor-3d-felipe/releases/tag/v14),
+  confira o SHA-256 `3744a463f0cef3da47ae23980900bdfd71fb49a7ace3fc2a2ab0140c124b6ad8`
+  (`sha256sum -c`) e extraia na raiz do repositório, gerando `assets/`.
+  Sem eles o motor abre com procedurais de reserva, mas a qualidade
+  completa pede o pacote.
 - Nunca colocar chave, token, keystore ou senha neste repositório.
 
 ## Estrutura

@@ -96,9 +96,21 @@ AGENTS.md / CLAUDE.md / GEMINI.md   instruções pras IAs de código
 ## Assets
 
 Texturas e HDRI em `assets/` são CC0 do Poly Haven (créditos e links em
-`assets/CREDITOS.md`, ~32 MB). Se os binários não vierem no clone, o
-motor abre com materiais procedurais de reserva e o template roda igual;
-baixe os arquivos CC0 pelos links dos créditos pra qualidade completa.
+`assets/CREDITOS.md`).
+
+Os binários (~32 MB) não vão no clone: estão na **release v14**. Antes de
+criar qualquer jogo 3D, baixe e extraia na raiz do repositório (gera
+`assets/`), conferindo o SHA-256:
+
+```bash
+gh release download v14 --repo luh5826-byte/motor-3d-felipe --pattern 'motor-3d-assets-v14.zip'
+# ou baixe pelo link: https://github.com/luh5826-byte/motor-3d-felipe/releases/tag/v14
+echo "3744a463f0cef3da47ae23980900bdfd71fb49a7ace3fc2a2ab0140c124b6ad8  motor-3d-assets-v14.zip" | sha256sum -c -
+unzip -o motor-3d-assets-v14.zip   # gera assets/ na raiz
+```
+
+Sem os assets o motor abre com materiais procedurais de reserva, mas a
+qualidade completa pede o pacote — baixar antes de criar o jogo.
 
 ## Alvo
 
