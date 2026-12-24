@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Motor 3D — template</title>
+<style id="css-hud"></style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div class="hud" id="hud-tempo"><div class="rotulo">TEMPO</div><div class="numero" id="tempo">0:00.0</div></div>
+<div class="hud" id="hud-pontos"><div class="rotulo">PONTOS</div><div class="numero" id="pontos">0</div></div>
+<div class="hud" id="hud-vel"><span class="numero" id="vel">0</span> km/h</div>
+<div id="modo">GPU: …</div>
+
+<button class="btn-toque" id="btn-esq" data-acao="esq">◀</button>
+<button class="btn-toque" id="btn-dir" data-acao="dir">▶</button>
+<button class="btn-toque" id="btn-tuck" data-acao="tuck">TUCK</button>
+<button class="btn-toque" id="btn-slide" data-acao="slide">SLIDE</button>
+<button class="btn-toque" id="btn-queda" data-acao="queda">QUEDA</button>
+<button class="btn-toque" id="btn-skate" data-acao="skate">DESCER</button>
+<div id="joystick" class="oculto"><div class="joy-knob"></div></div>
+
+<div class="tela" id="menu">
+  <h1>JOGO <b>3D</b></h1>
+  <p>Template do Motor Gráfico 3D: o gráfico já abre no padrão — luz de fim
+     de tarde, PBR real, cenário denso. O jogo só entra com a lógica.</p>
+  <p>◀ ▶ ou A/D — curvar · ↑ ou W — tuck (acelera)<br>
+     Espaço ou S — slide (freia e pontua) · QUEDA (Q) — cai<br>
+     DESCER (E) — desce do skate e anda pela cidade · arraste a tela pra olhar</p>
+  <button class="btn-grande" id="btn-descer">DESCER ▶</button>
+</div>
+
+<script type="module" src="bundle.js"></script>
+</body>
+</html>

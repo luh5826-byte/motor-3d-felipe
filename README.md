@@ -1,0 +1,115 @@
+# Motor Gráfico 3D do Felipe
+
+Motor gráfico 3D reutilizável. A ideia: ao instalar, o gráfico já fica
+nesta qualidade — o usuário só fala **"cria um jogo 3D"** e, quando abre,
+os gráficos já estão assim. Extraído do Descida do Sol (longboard costeiro
+ao pôr do sol), o jogo que definiu o padrão. Versão atual: **v14**.
+
+## Prompt pronto pra colar em qualquer IA
+
+Claude Code, Antigravity ou outra IA de código, dentro da pasta clonada:
+
+> Leia o AGENTS.md deste repositório e crie um jogo 3D usando o motor
+> gráfico dele via `criarCena3D`. Não recrie luz, terreno, vegetação nem
+> materiais do zero e não simplifique o padrão: PBR real, luz de fim de
+> tarde, cenário denso, HUD minimalista, nada chapado/low-poly. O jogo
+> entra só com lógica, personagem e regras. Mostre prévia em screenshot
+> real do código rodando antes de entregar.
+
+Claude normal (site): conecte este repositório do GitHub ao projeto (ou
+suba o ZIP como conhecimento) e cole o mesmo prompt. As instruções estão
+em `AGENTS.md` / `CLAUDE.md` / `GEMINI.md` e na skill
+`.claude/skills/motor-3d/SKILL.md`, todas com a mesma regra central.
+
+## Como usar
+
+```bash
+npm install        # three + esbuild
+npm run build      # compila o template pra template/bundle.js
+npm run dev        # serve em http://127.0.0.1:8931/template/
+```
+
+Ou instale direto do GitHub em outro projeto:
+
+```bash
+npm install three github:luh5826-byte/motor-3d-felipe
+```
+
+```js
+import { criarCena3D, criarControles, criarRider, CSS_HUD } from 'motor-3d-felipe';
+
+const cena = await criarCena3D({ canvas, assetsUrl: '../assets' });
+// cena.scene / cena.camera / cena.estrada / cena.modo (GPU)
+// no loop: cena.quadro(dt, posicaoDoJogador);
+```
+
+O jogo entra só com lógica, personagem e regras. Luz, PBR, terreno,
+montanhas, vegetação, vila com comércio, rua (calçada/postes/muros),
+carros, mobiliário de rua, orelhão/hidrante/bicicleta, mar com onda,
+poeira, marca de roda, colisão, queda do personagem e qualidade
+adaptativa vêm prontos. WebGPU primeiro, fallback WebGL automático com
+selo de modo — nunca tela preta.
+
+## Padrão gráfico (piso, nunca menos)
+
+- **3D** = cena 3D real, materiais PBR reais (cor+normal+rugosidade),
+  luz/sombra coerentes de fim de tarde sem efeito de sol lavando, cenário
+  denso e irregular, vegetação detalhada, terreno contínuo sem fresta,
+  HUD minimalista. Nada de cor chapada nem low-poly limpinho.
+- **2.5D** = gráfico dos jogos idle. Jogo idle não usa este motor.
+- Manter tudo das versões anteriores e melhorar por cima; regressão não
+  entrega. Nada flutuando, nada atravessando nada.
+- GLB de terceiro só com o "filtro nosso" (mesma luz, sombra, poeira,
+  escala e assentamento), créditos em txt fora da interface.
+
+## Estrutura
+
+```
+engine/     núcleo reutilizável (módulos ES, API simples)
+  cena3d.js      criarCena3D() — monta tudo
+  renderer.js    WebGPU -> fallback WebGL + selo de modo
+  luz.js         fim de tarde, sombras, névoa, HDRI
+  materiais.js   PBR procedural de reserva + CC0 real por cima
+  estrada.js     spline costeira, acostamento, guard-rail, cerca
+  terreno.js     montanhas heightmap, terreno sem fresta
+  vegetacao.js   árvores/arbustos/capim/rochas instanciados
+  agua.js        mar com ondas, espuma e swash na beira
+  casas.js       vila de madeira, sacada e comércio, assentada no terreno
+  rua.js         calçada/meio-fio, postes com fios, muros
+  carros.js      carros estacionados com filtro nosso
+  mobiliario.js  ponto de ônibus, banca, placa, banco, lixeira, faixa
+  detalhe-rua.js orelhão, hidrante, bicicleta encostada
+  colisao.js     colisores por módulo (bater derruba/para)
+  personagem.js  rider animado, queda, tecido proporcional à velocidade
+  marcas.js      marca de roda no asfalto
+  poeira.js      partículas finas de derrapagem
+  controles.js   toque + teclado, HUD minimalista
+  qualidade.js   perfil alto com queda automática se o FPS cair
+template/   joguinho mínimo que prova o motor (descer, andar, cair, olhar)
+assets/     PBR CC0 do Poly Haven (ver assets/CREDITOS.md)
+docs/       guia de qualidade
+tools/      captura de screenshot real headless
+AGENTS.md / CLAUDE.md / GEMINI.md   instruções pras IAs de código
+.claude/skills/motor-3d/SKILL.md    skill instalável
+```
+
+## Assets
+
+Texturas e HDRI em `assets/` são CC0 do Poly Haven (créditos e links em
+`assets/CREDITOS.md`, ~32 MB). Se os binários não vierem no clone, o
+motor abre com materiais procedurais de reserva e o template roda igual;
+baixe os arquivos CC0 pelos links dos créditos pra qualidade completa.
+
+## Alvo
+
+Poco X7 Pro 12 GB / Mali-G720 como perfil alto padrão (sombra 2048,
+cenário denso, pixelRatio até 2.0), queda automática de qualidade se o
+FPS cair, fallback WebGL se o WebGPU não ligar. Controle e FPS só o
+Felipe valida no aparelho.
+
+## Licenças
+
+- Código do motor e do template: original do Felipe (ver `LICENSE`).
+- Three.js: MIT.
+- Texturas/HDRI: CC0 do Poly Haven (ver `assets/CREDITOS.md`).
+- Nada copiado de jogo de terceiro; referências são só de nível visual.

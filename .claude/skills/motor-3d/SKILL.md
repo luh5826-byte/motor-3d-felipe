@@ -1,0 +1,44 @@
+---
+name: motor-3d
+description: Use sempre que o Felipe pedir jogo 3D ou gráfico realista. O gráfico vem pronto do Motor Gráfico 3D dele via criarCena3D — nunca recriar luz, terreno, vegetação ou materiais do zero, nunca simplificar o padrão. Não usar em jogo idle (2.5D).
+---
+
+# Motor Gráfico 3D do Felipe (v14)
+
+Pediu **jogo 3D** → usar este motor. O usuário só fala "cria um jogo 3D"
+e, ao abrir, o gráfico já está no padrão realista dele.
+
+## Como usar
+
+1. Copiar `engine/` + `assets/` + `template/` deste repositório como base
+   do jogo novo, ou `npm install three github:luh5826-byte/motor-3d-felipe`.
+2. O jogo entra só com lógica, personagem, regras e telas próprias:
+
+```js
+import { criarCena3D, criarControles, criarRider, CSS_HUD } from 'motor-3d-felipe';
+const cena = await criarCena3D({ canvas, assetsUrl: '../assets' });
+// no loop: cena.quadro(dt, posicaoDoJogador);
+```
+
+3. Rodar: `npm install && npm run build && npm run dev`
+   (template em http://127.0.0.1:8931/template/).
+
+## Piso gráfico (nunca menos)
+
+Cena 3D real, PBR real (cor+normal+rugosidade), luz/sombra de fim de
+tarde sem efeito de sol lavando, cenário denso e irregular, vegetação
+detalhada, terreno contínuo sem fresta, HUD minimalista. Nada chapado,
+nada low-poly limpinho. Jogo idle é 2.5D e não usa o motor.
+
+## Regras
+
+- WebGPU primeiro, fallback WebGL automático, selo de modo. Nunca tela preta.
+- Manter tudo das versões anteriores, melhorar por cima; regressão não entrega.
+- Nada flutuando nem atravessando: casas assentadas, colisão por módulo.
+- GLB de terceiro só com o "filtro nosso" (mesma luz, sombra, poeira,
+  escala, assentamento) e créditos/licença em txt fora da interface.
+- Carros não são prioridade; luz, material e cenário são.
+- Prévia em screenshot real do código rodando, conferido abrindo a imagem.
+- Controle/FPS só o Felipe valida no Poco X7 Pro.
+- Assets CC0 do Poly Haven em `assets/` (ver `assets/CREDITOS.md`); sem os
+  binários, o motor abre com procedurais de reserva.

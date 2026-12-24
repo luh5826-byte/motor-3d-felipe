@@ -1,0 +1,75 @@
+# Motor Gráfico 3D do Felipe — instruções para IAs de código
+
+Este repositório é um **motor gráfico 3D reutilizável**. A regra central:
+
+> Pediu jogo 3D → usar este motor via `criarCena3D`. Nunca recriar
+> gráfico do zero, nunca simplificar o padrão.
+
+## Como usar
+
+```bash
+npm install
+npm run build   # compila template/main.js -> template/bundle.js
+npm run dev     # serve em http://127.0.0.1:8931/template/
+```
+
+No jogo novo, copie `engine/` + `assets/` + `template/` como base ou instale:
+
+```bash
+npm install three github:luh5826-byte/motor-3d-felipe
+```
+
+```js
+import { criarCena3D, criarControles, criarRider, CSS_HUD } from 'motor-3d-felipe';
+
+const cena = await criarCena3D({ canvas, assetsUrl: '../assets' });
+// no loop: cena.quadro(dt, posicaoDoJogador);
+```
+
+O jogo entra só com lógica, personagem, regras e telas próprias. Luz, PBR,
+terreno, montanhas, vegetação, vila, rua, carros, mobiliário, mar, poeira,
+colisão e qualidade adaptativa vêm prontos do motor.
+
+## Padrão gráfico (piso, nunca menos)
+
+- Cena 3D real, materiais PBR reais (cor + normal + rugosidade).
+- Luz/sombra coerentes de fim de tarde, sem efeito de sol lavando a imagem.
+- Cenário denso e irregular, vegetação com folhagem detalhada, terreno
+  contínuo sem fresta, HUD minimalista.
+- Nada de cor chapada, low-poly limpinho, árvore cone/esfera/bloco ou
+  terreno liso de uma cor. Se parecer "jogo mobile genérico", está errado:
+  corrigir a causa (material/luz/densidade), não entregar.
+- Jogo **idle** é 2.5D e **não** usa este motor.
+
+## Regras que não se quebram
+
+- WebGPU primeiro, fallback WebGL automático, selo de modo visível.
+  Nunca tela preta.
+- Manter tudo das versões anteriores e melhorar por cima: regressão não
+  entrega. Comparar com a versão anterior antes de fechar.
+- Nada flutuando, nada atravessando nada: casas assentadas no terreno,
+  props fora de cerca/pista, colisão registrada por módulo.
+- Modelo GLB de terceiro só com o "filtro nosso": mesma luz de fim de
+  tarde, cor/grade, sombra projetada e de contato, poeira/desgaste, escala
+  e assentamento — pra pertencer à cena, não parecer colado. Créditos e
+  licença em arquivo txt, fora da interface.
+- Carros não são prioridade de realismo; cenário, luz e material são.
+- Prévia é screenshot **real** do código rodando, aberto e conferido,
+  comparado com a referência antes de entregar. Imagem gerada não é prévia.
+- Controle, sensibilidade e FPS só o Felipe valida no aparelho
+  (Poco X7 Pro 12 GB). Screenshot/headless não declara isso resolvido.
+- Assets em `assets/` são CC0 do Poly Haven (ver `assets/CREDITOS.md`).
+  Se os binários não estiverem no clone, o motor abre com materiais
+  procedurais de reserva; baixe os CC0 pelos links dos créditos pra
+  qualidade completa.
+- Nunca colocar chave, token, keystore ou senha neste repositório.
+
+## Estrutura
+
+```
+engine/    núcleo reutilizável (módulos ES, API simples)
+template/  joguinho mínimo que prova o motor
+assets/    PBR CC0 (ver assets/CREDITOS.md)
+docs/      guia de qualidade
+tools/     captura de screenshot real headless
+```
